@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import '../constants/app_colors.dart';
 
@@ -9,10 +8,8 @@ class AppTheme {
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.light,
-
       scaffoldBackgroundColor: AppColors.background,
-
-      colorScheme: const ColorScheme.light(
+      colorScheme: ColorScheme.light(
         primary: AppColors.oliveGreen,
         secondary: AppColors.softLime,
         surface: AppColors.card,
@@ -23,7 +20,7 @@ class AppTheme {
       ),
 
       // App Bar
-      appBarTheme: const AppBarTheme(
+      appBarTheme: AppBarTheme(
         backgroundColor: AppColors.background,
         foregroundColor: AppColors.forestGreen,
         elevation: 0,
@@ -41,35 +38,35 @@ class AppTheme {
         filled: true,
         fillColor: AppColors.softGreen.withOpacity(0.35),
 
-        contentPadding: const EdgeInsets.symmetric(
+        contentPadding: EdgeInsets.symmetric(
           horizontal: 18,
           vertical: 17,
         ),
 
-        hintStyle: const TextStyle(
+        hintStyle: TextStyle(
           color: AppColors.textSecondary,
           fontSize: 14,
           fontWeight: FontWeight.w400,
         ),
 
-        labelStyle: const TextStyle(
+        labelStyle: TextStyle(
           color: AppColors.textSecondary,
           fontSize: 14,
         ),
 
-        floatingLabelStyle: const TextStyle(
+        floatingLabelStyle: TextStyle(
           color: AppColors.oliveGreen,
           fontWeight: FontWeight.w600,
         ),
 
-        errorStyle: const TextStyle(
+        errorStyle: TextStyle(
           color: AppColors.error,
           fontSize: 12,
         ),
 
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(
+          borderSide: BorderSide(
             color: AppColors.border,
           ),
         ),
@@ -84,7 +81,7 @@ class AppTheme {
 
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(
+          borderSide: BorderSide(
             color: AppColors.oliveGreen,
             width: 1.6,
           ),
@@ -92,14 +89,14 @@ class AppTheme {
 
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(
+          borderSide: BorderSide(
             color: AppColors.error,
           ),
         ),
 
         focusedErrorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(
+          borderSide: BorderSide(
             color: AppColors.error,
             width: 1.5,
           ),
@@ -121,11 +118,11 @@ class AppTheme {
           backgroundColor: AppColors.forestGreen,
           foregroundColor: Colors.white,
           elevation: 0,
-          minimumSize: const Size(double.infinity, 54),
+          minimumSize: Size(double.infinity, 54),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
           ),
-          textStyle: const TextStyle(
+          textStyle: TextStyle(
             fontSize: 15,
             fontWeight: FontWeight.w600,
           ),
@@ -136,14 +133,14 @@ class AppTheme {
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: AppColors.forestGreen,
-          minimumSize: const Size(0, 48),
-          side: const BorderSide(
+          minimumSize: Size(0, 48),
+          side: BorderSide(
             color: AppColors.border,
           ),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
           ),
-          textStyle: const TextStyle(
+          textStyle: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w600,
           ),
@@ -154,28 +151,28 @@ class AppTheme {
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           foregroundColor: AppColors.oliveGreen,
-          textStyle: const TextStyle(
+          textStyle: TextStyle(
             fontWeight: FontWeight.w600,
           ),
         ),
       ),
 
       // Floating Action Button
-      floatingActionButtonTheme: const FloatingActionButtonThemeData(
+      floatingActionButtonTheme: FloatingActionButtonThemeData(
         backgroundColor: AppColors.forestGreen,
         foregroundColor: Colors.white,
         elevation: 2,
       ),
 
       // Text Selection
-      textSelectionTheme: const TextSelectionThemeData(
+      textSelectionTheme: TextSelectionThemeData(
         cursorColor: AppColors.oliveGreen,
         selectionColor: AppColors.softLime,
         selectionHandleColor: AppColors.oliveGreen,
       ),
 
       // Dividers
-      dividerTheme: const DividerThemeData(
+      dividerTheme: DividerThemeData(
         color: AppColors.border,
         thickness: 1,
         space: 1,

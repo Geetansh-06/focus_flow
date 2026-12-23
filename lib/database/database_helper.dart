@@ -1,24 +1,18 @@
-
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
-
 import '../models/task_model.dart';
 import '../models/focus_session_model.dart';
 import '../models/habit_model.dart';
 
 class DatabaseHelper {
   DatabaseHelper._privateConstructor();
-
-  static final DatabaseHelper instance =
-  DatabaseHelper._privateConstructor();
-
+  static final DatabaseHelper instance = DatabaseHelper._privateConstructor();
   static Database? _database;
 
   Future<Database> get database async {
     if (_database != null) {
       return _database!;
     }
-
     _database = await _initDatabase();
     return _database!;
   }
@@ -34,9 +28,7 @@ class DatabaseHelper {
       onUpgrade: _onUpgrade,
     );
   }
-
   // CREATE ALL TABLES FOR A FRESH INSTALLATION
-
   Future<void> _createDatabase(
       Database db,
       int version,
@@ -62,12 +54,9 @@ class DatabaseHelper {
         completedAt TEXT NOT NULL
       )
     ''');
-
     await _createHabitTables(db);
   }
-
   // CREATE HABIT TABLES
-
   Future<void> _createHabitTables(Database db) async {
     await db.execute('''
       CREATE TABLE habits (
@@ -94,7 +83,6 @@ class DatabaseHelper {
   }
 
   // DATABASE UPGRADE
-
   Future<void> _onUpgrade(
       Database db,
       int oldVersion,
@@ -129,11 +117,9 @@ class DatabaseHelper {
     }
   }
 
-  // ---------------- TASK METHODS ----------------
-
+  //TASK METHODS
   Future<int> insertTask(TaskModel task) async {
     final db = await database;
-
     return await db.insert(
       'tasks',
       task.toMap()..remove('id'),
@@ -142,12 +128,10 @@ class DatabaseHelper {
 
   Future<List<TaskModel>> getTasks() async {
     final db = await database;
-
     final List<Map<String, dynamic>> maps = await db.query(
       'tasks',
       orderBy: 'createdAt DESC',
     );
-
     return maps.map((map) => TaskModel.fromMap(map)).toList();
   }
 
@@ -157,9 +141,7 @@ class DatabaseHelper {
     if (task.id == null) {
       throw ArgumentError('Task ID cannot be null during update');
     }
-
-    return await db.update(
-      'tasks',
+    return await db.update('tasks',
       task.toMap()..remove('id'),
       where: 'id = ?',
       whereArgs: [task.id],
@@ -168,21 +150,17 @@ class DatabaseHelper {
 
   Future<int> deleteTask(int id) async {
     final db = await database;
-
-    return await db.delete(
-      'tasks',
+    return await db.delete('tasks',
       where: 'id = ?',
       whereArgs: [id],
     );
   }
 
-  // ---------------- FOCUS SESSION METHODS ----------------
-
+  //FOCUS SESSION METHODS
   Future<int> insertFocusSession(
       FocusSessionModel session,
       ) async {
     final db = await database;
-
     return await db.insert(
       'focus_sessions',
       session.toMap()..remove('id'),
@@ -191,22 +169,17 @@ class DatabaseHelper {
 
   Future<List<FocusSessionModel>> getFocusSessions() async {
     final db = await database;
-
-    final List<Map<String, dynamic>> maps = await db.query(
-      'focus_sessions',
+    final List<Map<String, dynamic>> maps = await db.query('focus_sessions',
       orderBy: 'completedAt DESC',
     );
-
     return maps
         .map((map) => FocusSessionModel.fromMap(map))
         .toList();
   }
 
-  // ---------------- HABIT METHODS ----------------
-
+  //HABIT METHODS
   Future<int> insertHabit(HabitModel habit) async {
     final db = await database;
-
     return await db.insert(
       'habits',
       habit.toMap()..remove('id'),
@@ -217,14 +190,12 @@ class DatabaseHelper {
     bool activeOnly = false,
   }) async {
     final db = await database;
-
     final List<Map<String, dynamic>> maps = await db.query(
       'habits',
       where: activeOnly ? 'isActive = ?' : null,
       whereArgs: activeOnly ? [1] : null,
       orderBy: 'createdAt DESC',
     );
-
     return maps.map((map) => HabitModel.fromMap(map)).toList();
   }
 
@@ -245,7 +216,6 @@ class DatabaseHelper {
 
   Future<int> deleteHabit(int id) async {
     final db = await database;
-
     return await db.delete(
       'habits',
       where: 'id = ?',
@@ -253,8 +223,7 @@ class DatabaseHelper {
     );
   }
 
-  // ---------------- HABIT COMPLETION METHODS ----------------
-
+  //HABIT COMPLETION METHODS
   Future<int> markHabitCompleted(
       int habitId,
       DateTime date,
@@ -266,8 +235,7 @@ class DatabaseHelper {
         '${date.month.toString().padLeft(2, '0')}-'
         '${date.day.toString().padLeft(2, '0')}';
 
-    return await db.insert(
-      'habit_completions',
+    return await db.insert('habit_completions',
       {
         'habitId': habitId,
         'completedDate': completedDate,
@@ -287,8 +255,7 @@ class DatabaseHelper {
         '${date.month.toString().padLeft(2, '0')}-'
         '${date.day.toString().padLeft(2, '0')}';
 
-    return await db.delete(
-      'habit_completions',
+    return await db.delete('habit_completions',
       where: 'habitId = ? AND completedDate = ?',
       whereArgs: [habitId, completedDate],
     );
@@ -305,13 +272,11 @@ class DatabaseHelper {
         '${date.month.toString().padLeft(2, '0')}-'
         '${date.day.toString().padLeft(2, '0')}';
 
-    final result = await db.query(
-      'habit_completions',
+    final result = await db.query('habit_completions',
       where: 'habitId = ? AND completedDate = ?',
       whereArgs: [habitId, completedDate],
       limit: 1,
     );
-
     return result.isNotEmpty;
   }
 
@@ -320,8 +285,7 @@ class DatabaseHelper {
       ) async {
     final db = await database;
 
-    final result = await db.query(
-      'habit_completions',
+    final result = await db.query('habit_completions',
       columns: ['completedDate'],
       where: 'habitId = ?',
       whereArgs: [habitId],
@@ -333,10 +297,7 @@ class DatabaseHelper {
         .toList();
   }
 
-  // =====================================================
-  //                 BACKUP EXPORT METHOD
-  // =====================================================
-
+  //BACKUP EXPORT METHOD
   Future<Map<String, dynamic>> exportBackupData() async {
     final db = await database;
 
@@ -358,10 +319,7 @@ class DatabaseHelper {
     };
   }
 
-  // =====================================================
-  //                 BACKUP RESTORE METHOD
-  // =====================================================
-
+  //BACKUP RESTORE METHOD
   Future<void> restoreBackupData(
       Map<String, dynamic> backup,
       ) async {
@@ -382,25 +340,17 @@ class DatabaseHelper {
     final data = backup['data'];
 
     if (data is! Map) {
-      throw const FormatException(
-        'Backup data is missing or invalid.',
-      );
+      throw const FormatException('Backup data is missing or invalid.',);
     }
 
     final tasks = _validateBackupTable(data, 'tasks');
-    final focusSessions =
-    _validateBackupTable(data, 'focus_sessions');
+    final focusSessions = _validateBackupTable(data, 'focus_sessions');
     final habits = _validateBackupTable(data, 'habits');
-    final habitCompletions =
-    _validateBackupTable(data, 'habit_completions');
+    final habitCompletions = _validateBackupTable(data, 'habit_completions');
 
     final db = await database;
 
-    // Replace all existing records in one transaction.
-    // If any operation fails, SQLite rolls back the transaction.
-
     await db.transaction((txn) async {
-      // Delete child records before parent records.
       await txn.delete('habit_completions');
       await txn.delete('habits');
       await txn.delete('tasks');
@@ -408,8 +358,7 @@ class DatabaseHelper {
 
       // Restore tasks.
       for (final row in tasks) {
-        await txn.insert(
-          'tasks',
+        await txn.insert('tasks',
           row,
           conflictAlgorithm: ConflictAlgorithm.replace,
         );
@@ -417,8 +366,7 @@ class DatabaseHelper {
 
       // Restore focus sessions.
       for (final row in focusSessions) {
-        await txn.insert(
-          'focus_sessions',
+        await txn.insert('focus_sessions',
           row,
           conflictAlgorithm: ConflictAlgorithm.replace,
         );
@@ -426,8 +374,7 @@ class DatabaseHelper {
 
       // Restore habits before their completion records.
       for (final row in habits) {
-        await txn.insert(
-          'habits',
+        await txn.insert('habits',
           row,
           conflictAlgorithm: ConflictAlgorithm.replace,
         );
@@ -435,8 +382,7 @@ class DatabaseHelper {
 
       // Restore habit completion history.
       for (final row in habitCompletions) {
-        await txn.insert(
-          'habit_completions',
+        await txn.insert('habit_completions',
           row,
           conflictAlgorithm: ConflictAlgorithm.replace,
         );
@@ -445,7 +391,6 @@ class DatabaseHelper {
   }
 
   // Validate each table's backup records.
-
   List<Map<String, dynamic>> _validateBackupTable(
       Map data,
       String tableName,
@@ -453,18 +398,12 @@ class DatabaseHelper {
     final value = data[tableName];
 
     if (value is! List) {
-      throw FormatException(
-        'Invalid or missing $tableName data.',
-      );
+      throw FormatException('Invalid or missing $tableName data.',);
     }
-
     return value.map((row) {
       if (row is! Map) {
-        throw FormatException(
-          'Invalid record found in $tableName.',
-        );
+        throw FormatException('Invalid record found in $tableName.',);
       }
-
       return Map<String, dynamic>.from(row);
     }).toList();
   }

@@ -1,48 +1,35 @@
-
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:timezone/data/latest.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
-
 import '../database/database_helper.dart';
 
 class NotificationService {
   NotificationService._();
 
   static final NotificationService instance = NotificationService._();
-
-  final FlutterLocalNotificationsPlugin _notifications =
-  FlutterLocalNotificationsPlugin();
+  final FlutterLocalNotificationsPlugin _notifications = FlutterLocalNotificationsPlugin();
 
   static const String _channelId = 'focusflow_reminders';
   static const String _channelName = 'FocusFlow Reminders';
-
   static const String _taskPreferenceKey = 'task_notifications_enabled';
   static const String _habitPreferenceKey = 'habit_notifications_enabled';
   static const String _focusPreferenceKey = 'focus_notifications_enabled';
-
   static const int _habitNotificationOffset = 200000;
 
   Future<void> initialize() async {
     tz_data.initializeTimeZones();
     tz.setLocalLocation(tz.getLocation('Asia/Kolkata'));
 
-    const AndroidInitializationSettings androidSettings =
-    AndroidInitializationSettings('@mipmap/ic_launcher');
-
-    const InitializationSettings settings = InitializationSettings(
-      android: androidSettings,
-    );
+    AndroidInitializationSettings androidSettings = AndroidInitializationSettings('@mipmap/ic_launcher');
+    InitializationSettings settings = InitializationSettings(android: androidSettings,);
 
     await _notifications.initialize(
       settings: settings,
     );
   }
 
-  // --------------------------------------------------
   // NOTIFICATION PERMISSION
-  // --------------------------------------------------
-
   Future<bool?> requestPermission() async {
     final AndroidFlutterLocalNotificationsPlugin? androidPlugin =
     _notifications.resolvePlatformSpecificImplementation<
@@ -51,10 +38,7 @@ class NotificationService {
     return await androidPlugin?.requestNotificationsPermission();
   }
 
-  // --------------------------------------------------
   // NOTIFICATION SETTINGS
-  // --------------------------------------------------
-
   Future<bool> areTaskNotificationsEnabled() async {
     final prefs = await SharedPreferences.getInstance();
     return prefs.getBool(_taskPreferenceKey) ?? true;
@@ -89,10 +73,7 @@ class NotificationService {
     await prefs.setBool(_focusPreferenceKey, enabled);
   }
 
-  // --------------------------------------------------
   // RESTORE / CANCEL TASK NOTIFICATIONS
-  // --------------------------------------------------
-
   Future<void> _syncTaskNotifications(bool enabled) async {
     final tasks = await DatabaseHelper.instance.getTasks();
 
@@ -118,10 +99,7 @@ class NotificationService {
     }
   }
 
-  // --------------------------------------------------
-  // RESTORE / CANCEL HABIT NOTIFICATIONS
-  // --------------------------------------------------
-
+  // RESTORE / CANCEL HABIT NOTIFICATION
   Future<void> _syncHabitNotifications(bool enabled) async {
     final habits = await DatabaseHelper.instance.getHabits(
       activeOnly: enabled,
@@ -129,12 +107,9 @@ class NotificationService {
 
     for (final habit in habits) {
       if (habit.id == null) continue;
-
       final notificationId = habit.id! + _habitNotificationOffset;
 
-      if (!enabled ||
-          habit.reminderTime == null ||
-          habit.reminderTime!.isEmpty) {
+      if (!enabled || habit.reminderTime == null || habit.reminderTime!.isEmpty) {
         await cancelNotification(notificationId);
         continue;
       }
@@ -169,17 +144,13 @@ class NotificationService {
     }
   }
 
-  // --------------------------------------------------
   // SHOW INSTANT NOTIFICATION
-  // --------------------------------------------------
-
   Future<void> showNotification({
     required int id,
     required String title,
     required String body,
   }) async {
-    const AndroidNotificationDetails androidDetails =
-    AndroidNotificationDetails(
+    AndroidNotificationDetails androidDetails = AndroidNotificationDetails(
       _channelId,
       _channelName,
       channelDescription: 'Task, habit and focus reminders',
@@ -187,9 +158,7 @@ class NotificationService {
       priority: Priority.high,
     );
 
-    const NotificationDetails details = NotificationDetails(
-      android: androidDetails,
-    );
+    NotificationDetails details = NotificationDetails(android: androidDetails,);
 
     await _notifications.show(
       id: id,
@@ -214,10 +183,7 @@ class NotificationService {
     );
   }
 
-  // --------------------------------------------------
   // ONE-TIME TASK NOTIFICATION
-  // --------------------------------------------------
-
   Future<void> scheduleNotification({
     required int id,
     required String title,
@@ -233,8 +199,7 @@ class NotificationService {
       throw ArgumentError('Scheduled time must be in the future.');
     }
 
-    const AndroidNotificationDetails androidDetails =
-    AndroidNotificationDetails(
+    AndroidNotificationDetails androidDetails = AndroidNotificationDetails(
       _channelId,
       _channelName,
       channelDescription: 'Task, habit and focus reminders',
@@ -242,9 +207,7 @@ class NotificationService {
       priority: Priority.high,
     );
 
-    const NotificationDetails details = NotificationDetails(
-      android: androidDetails,
-    );
+    NotificationDetails details = NotificationDetails(android: androidDetails,);
 
     await _notifications.zonedSchedule(
       id: id,
@@ -259,10 +222,7 @@ class NotificationService {
     );
   }
 
-  // --------------------------------------------------
   // DAILY HABIT NOTIFICATION
-  // --------------------------------------------------
-
   Future<void> scheduleDailyNotification({
     required int id,
     required String title,
@@ -280,7 +240,6 @@ class NotificationService {
     }
 
     final now = tz.TZDateTime.now(tz.local);
-
     var scheduledDate = tz.TZDateTime(
       tz.local,
       now.year,
@@ -291,11 +250,10 @@ class NotificationService {
     );
 
     if (!scheduledDate.isAfter(now)) {
-      scheduledDate = scheduledDate.add(const Duration(days: 1));
+      scheduledDate = scheduledDate.add( Duration(days: 1));
     }
 
-    const AndroidNotificationDetails androidDetails =
-    AndroidNotificationDetails(
+    AndroidNotificationDetails androidDetails = AndroidNotificationDetails(
       _channelId,
       _channelName,
       channelDescription: 'Task, habit and focus reminders',
@@ -303,9 +261,7 @@ class NotificationService {
       priority: Priority.high,
     );
 
-    const NotificationDetails details = NotificationDetails(
-      android: androidDetails,
-    );
+    NotificationDetails details = NotificationDetails(android: androidDetails,);
 
     await _notifications.zonedSchedule(
       id: id,
@@ -318,10 +274,7 @@ class NotificationService {
     );
   }
 
-  // --------------------------------------------------
   // CANCEL NOTIFICATIONS
-  // --------------------------------------------------
-
   Future<void> cancelNotification(int id) async {
     await _notifications.cancel(id: id);
   }

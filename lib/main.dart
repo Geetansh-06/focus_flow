@@ -1,15 +1,11 @@
-
 import 'package:flutter/material.dart';
-
 import 'core/theme/app_theme.dart';
 import 'screens/splash/splash_screen.dart';
 import 'services/notification_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-
   await NotificationService.instance.initialize();
-
   runApp(const FocusFlowApp());
 }
 

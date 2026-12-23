@@ -1,6 +1,5 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
-
 import '../../core/constants/app_colors.dart';
 import '../../database/database_helper.dart';
 import '../../models/focus_session_model.dart';
@@ -22,7 +21,6 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
   List<HabitModel> habits = [];
 
   final List<DateTime> weekDates = [];
-
   final List<int> dailyDueTasks = List.filled(7, 0);
   final List<int> dailyCompletedTasks = List.filled(7, 0);
   final List<int> dailyFocusMinutes = List.filled(7, 0);
@@ -40,11 +38,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
   void _prepareWeek() {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
-
-    // Monday se Sunday tak current week.
-    final monday = today.subtract(
-      Duration(days: today.weekday - 1),
-    );
+    final monday = today.subtract(Duration(days: today.weekday - 1),);
 
     weekDates.clear();
 
@@ -70,18 +64,14 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
   Future<void> _loadAnalytics() async {
     try {
       final db = DatabaseHelper.instance;
-
       final loadedTasks = await db.getTasks();
       final loadedSessions = await db.getFocusSessions();
       final loadedHabits = await db.getHabits(activeOnly: true);
-
       final habitDates = <int, List<String>>{};
 
       for (final habit in loadedHabits) {
         if (habit.id == null) continue;
-
-        habitDates[habit.id!] =
-        await db.getHabitCompletionDates(habit.id!);
+        habitDates[habit.id!] = await db.getHabitCompletionDates(habit.id!);
       }
 
       if (!mounted) return;
@@ -90,9 +80,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
         tasks = loadedTasks;
         focusSessions = loadedSessions;
         habits = loadedHabits;
-
         _calculateWeeklyData(habitDates);
-
         isLoading = false;
       });
     } catch (e) {
@@ -105,7 +93,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       });
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text('Unable to load analytics data.'),
         ),
       );
@@ -124,14 +112,10 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
 
     totalHabitCompletions = 0;
 
-    // Tasks: due date ke basis par weekly count.
     for (final task in tasks) {
       if (task.dueDate == null) continue;
-
       final index = _weekIndex(task.dueDate!);
-
       if (index == -1) continue;
-
       dailyDueTasks[index]++;
 
       if (task.completed) {
@@ -139,25 +123,19 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       }
     }
 
-    // Focus sessions: actual completion date ke basis par.
     for (final session in focusSessions) {
       final index = _weekIndex(session.completedAt);
 
       if (index == -1) continue;
-
-      dailyFocusMinutes[index] +=
-          (session.durationSeconds / 60).round();
+      dailyFocusMinutes[index] += (session.durationSeconds / 60).round();
     }
 
-    // Habit completions: saved completion dates ke basis par.
     for (final dates in habitDates.values) {
       totalHabitCompletions += dates.length;
 
       for (final dateString in dates) {
         final date = DateTime.tryParse(dateString);
-
         if (date == null) continue;
-
         final index = _weekIndex(date);
 
         if (index != -1) {
@@ -176,20 +154,15 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
   }
 
   int get totalFocusSeconds {
-    return focusSessions.fold<int>(
-      0,
-          (total, session) => total + session.durationSeconds,
-    );
+    return focusSessions.fold<int>(0,(total, session) => total + session.durationSeconds,);
   }
 
   String get totalFocusTime {
     final hours = totalFocusSeconds ~/ 3600;
     final minutes = (totalFocusSeconds % 3600) ~/ 60;
-
     if (hours > 0) {
       return '${hours}h ${minutes}m';
     }
-
     return '${minutes}m';
   }
 
@@ -207,7 +180,6 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
     if (hours > 0) {
       return '${hours}h ${minutes}m';
     }
-
     return '${minutes}m';
   }
 
@@ -226,7 +198,6 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       'Sat',
       'Sun',
     ];
-
     return days[index];
   }
 
@@ -236,7 +207,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       backgroundColor: AppColors.background,
       body: SafeArea(
         child: isLoading
-            ? const Center(
+            ? Center(
           child: CircularProgressIndicator(
             color: AppColors.oliveGreen,
           ),
@@ -245,25 +216,25 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
           color: AppColors.oliveGreen,
           onRefresh: _loadAnalytics,
           child: SingleChildScrollView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.all(20),
+            physics: AlwaysScrollableScrollPhysics(),
+            padding: EdgeInsets.all(20),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 _buildHeader(),
-                const SizedBox(height: 24),
+                 SizedBox(height: 24),
                 _buildSummaryGrid(),
-                const SizedBox(height: 28),
+                SizedBox(height: 28),
                 _buildSectionTitle('Weekly Productivity'),
-                const SizedBox(height: 14),
+                SizedBox(height: 14),
                 _buildTaskChart(),
-                const SizedBox(height: 18),
+                SizedBox(height: 18),
                 _buildFocusChart(),
-                const SizedBox(height: 18),
+                SizedBox(height: 18),
                 _buildHabitChart(),
-                const SizedBox(height: 24),
+                SizedBox(height: 24),
                 _buildInsightCard(),
-                const SizedBox(height: 24),
+                SizedBox(height: 24),
               ],
             ),
           ),
@@ -293,18 +264,17 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Your Performance',
+        Text('Your Performance',
           style: TextStyle(
             fontSize: 26,
             fontWeight: FontWeight.bold,
             color: AppColors.forestGreen,
           ),
         ),
-        const SizedBox(height: 6),
-        Text(
-          '${months[now.month - 1]} ${now.year} • Weekly Analytics',
-          style: const TextStyle(
+        SizedBox(height: 6),
+
+        Text('${months[now.month - 1]} ${now.year} • Weekly Analytics',
+          style: TextStyle(
             fontSize: 13,
             color: AppColors.textSecondary,
           ),
@@ -327,7 +297,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                 color: AppColors.oliveGreen,
               ),
             ),
-            const SizedBox(width: 12),
+            SizedBox(width: 12),
             Expanded(
               child: _buildSummaryCard(
                 icon: Icons.timer_rounded,
@@ -339,7 +309,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
             ),
           ],
         ),
-        const SizedBox(height: 12),
+        SizedBox(height: 12),
         Row(
           children: [
             Expanded(
@@ -351,7 +321,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                 color: AppColors.error,
               ),
             ),
-            const SizedBox(width: 12),
+            SizedBox(width: 12),
             Expanded(
               child: _buildSummaryCard(
                 icon: Icons.local_fire_department_rounded,
@@ -375,7 +345,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
     required Color color,
   }) {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppColors.card,
         borderRadius: BorderRadius.circular(20),
@@ -385,30 +355,30 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(icon, color: color, size: 23),
-          const SizedBox(height: 13),
+          SizedBox(height: 13),
           Text(
             value,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 23,
               fontWeight: FontWeight.bold,
               color: AppColors.forestGreen,
             ),
           ),
-          const SizedBox(height: 4),
+          SizedBox(height: 4),
           Text(
             title,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w600,
               color: AppColors.forestGreen,
             ),
           ),
-          const SizedBox(height: 3),
+          SizedBox(height: 3),
           Text(
             subtitle,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 10,
               color: AppColors.textSecondary,
             ),
@@ -421,7 +391,7 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
   Widget _buildSectionTitle(String title) {
     return Text(
       title,
-      style: const TextStyle(
+      style: TextStyle(
         fontSize: 19,
         fontWeight: FontWeight.bold,
         color: AppColors.forestGreen,
@@ -448,27 +418,27 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
         children: [
           Text(
             title,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.bold,
               color: AppColors.forestGreen,
             ),
           ),
-          const SizedBox(height: 5),
+          SizedBox(height: 5),
           Text(
             subtitle,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 11,
               color: AppColors.textSecondary,
             ),
           ),
-          const SizedBox(height: 18),
+          SizedBox(height: 18),
           SizedBox(
             height: 190,
             child: chart,
           ),
           if (legend != null) ...[
-            const SizedBox(height: 12),
+            SizedBox(height: 12),
             legend,
           ],
         ],
@@ -477,13 +447,11 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
   }
 
   Widget _buildTaskChart() {
-    final maxValue = dailyDueTasks.fold<int>(
-      0,
+    final maxValue = dailyDueTasks.fold<int>(0,
           (current, value) => value > current ? value : current,
     );
 
     final maxY = (maxValue + 1).clamp(4, 20).toDouble();
-
     final groups = List.generate(7, (index) {
       return BarChartGroupData(
         x: index,
@@ -645,13 +613,13 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
 
   FlTitlesData _buildChartTitles() {
     return FlTitlesData(
-      topTitles: const AxisTitles(
+      topTitles: AxisTitles(
         sideTitles: SideTitles(showTitles: false),
       ),
-      rightTitles: const AxisTitles(
+      rightTitles: AxisTitles(
         sideTitles: SideTitles(showTitles: false),
       ),
-      leftTitles: const AxisTitles(
+      leftTitles: AxisTitles(
         sideTitles: SideTitles(showTitles: false),
       ),
       bottomTitles: AxisTitles(
@@ -662,14 +630,14 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
             final index = value.toInt();
 
             if (index < 0 || index > 6) {
-              return const SizedBox.shrink();
+              return SizedBox.shrink();
             }
 
             return Padding(
-              padding: const EdgeInsets.only(top: 8),
+              padding: EdgeInsets.only(top: 8),
               child: Text(
                 _weekdayLabel(index),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 10,
                   color: AppColors.textSecondary,
                 ),
@@ -697,10 +665,10 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
                 borderRadius: BorderRadius.circular(3),
               ),
             ),
-            const SizedBox(width: 6),
+            SizedBox(width: 6),
             Text(
               item.label,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 11,
                 color: AppColors.textSecondary,
               ),
@@ -716,24 +684,21 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       0,
           (total, value) => total + value,
     );
-
     final weeklyCompleted = dailyCompletedTasks.fold<int>(
       0,
           (total, value) => total + value,
     );
-
     final weeklyHabits = dailyCompletedHabits.fold<int>(
       0,
           (total, value) => total + value,
     );
-
     final percentage = weeklyTasks == 0
         ? 0
         : (weeklyCompleted / weeklyTasks * 100).round();
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(20),
+      padding: EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: AppColors.softGreen,
         borderRadius: BorderRadius.circular(22),
@@ -741,15 +706,14 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
               Icon(
                 Icons.insights_rounded,
                 color: AppColors.forestGreen,
               ),
               SizedBox(width: 9),
-              Text(
-                'This Week at a Glance',
+              Text('This Week at a Glance',
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
@@ -758,26 +722,15 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
               ),
             ],
           ),
-          const SizedBox(height: 15),
-          _buildInsightRow(
-            'Tasks completed',
-            '$weeklyCompleted / $weeklyTasks',
-          ),
-          const SizedBox(height: 10),
-          _buildInsightRow(
-            'Task completion rate',
-            '$percentage%',
-          ),
-          const SizedBox(height: 10),
-          _buildInsightRow(
-            'Focus time',
-            weeklyFocusTime,
-          ),
-          const SizedBox(height: 10),
-          _buildInsightRow(
-            'Habit check-ins',
-            weeklyHabits.toString(),
-          ),
+          SizedBox(height: 15),
+
+          _buildInsightRow('Tasks completed','$weeklyCompleted / $weeklyTasks',),
+          SizedBox(height: 10),
+          _buildInsightRow('Task completion rate', '$percentage%',),
+          SizedBox(height: 10),
+          _buildInsightRow('Focus time', weeklyFocusTime,),
+          SizedBox(height: 10),
+          _buildInsightRow('Habit check-ins', weeklyHabits.toString(),),
         ],
       ),
     );
@@ -789,14 +742,14 @@ class _AnalyticsScreenState extends State<AnalyticsScreen> {
       children: [
         Text(
           title,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 12,
             color: AppColors.textSecondary,
           ),
         ),
         Text(
           value,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.bold,
             color: AppColors.forestGreen,
@@ -811,5 +764,5 @@ class _LegendItem {
   final String label;
   final Color color;
 
-  const _LegendItem(this.label, this.color);
+  _LegendItem(this.label, this.color);
 }

@@ -1,7 +1,5 @@
-
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-
 import '../../core/constants/app_colors.dart';
 import '../../database/database_helper.dart';
 import '../../models/focus_session_model.dart';
@@ -10,8 +8,7 @@ class FocusHistoryScreen extends StatefulWidget {
   const FocusHistoryScreen({super.key});
 
   @override
-  State<FocusHistoryScreen> createState() =>
-      _FocusHistoryScreenState();
+  State<FocusHistoryScreen> createState() => _FocusHistoryScreenState();
 }
 
 class _FocusHistoryScreenState extends State<FocusHistoryScreen> {
@@ -26,8 +23,7 @@ class _FocusHistoryScreenState extends State<FocusHistoryScreen> {
 
   Future<void> _loadSessions() async {
     try {
-      final data =
-      await DatabaseHelper.instance.getFocusSessions();
+      final data = await DatabaseHelper.instance.getFocusSessions();
 
       if (!mounted) return;
 
@@ -51,8 +47,7 @@ class _FocusHistoryScreenState extends State<FocusHistoryScreen> {
   }
 
   int get totalFocusSeconds {
-    return sessions.fold(
-      0,
+    return sessions.fold(0,
           (total, session) => total + session.durationSeconds,
     );
   }
@@ -83,19 +78,18 @@ class _FocusHistoryScreenState extends State<FocusHistoryScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.background,
         elevation: 0,
-        title: const Text(
-          'Focus History',
+        title: Text('Focus History',
           style: TextStyle(
             color: AppColors.forestGreen,
             fontWeight: FontWeight.bold,
           ),
         ),
-        iconTheme: const IconThemeData(
+        iconTheme: IconThemeData(
           color: AppColors.forestGreen,
         ),
       ),
       body: isLoading
-          ? const Center(
+          ? Center(
         child: CircularProgressIndicator(
           color: AppColors.oliveGreen,
         ),
@@ -104,22 +98,21 @@ class _FocusHistoryScreenState extends State<FocusHistoryScreen> {
         color: AppColors.oliveGreen,
         onRefresh: _loadSessions,
         child: SingleChildScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.all(20),
+          physics: AlwaysScrollableScrollPhysics(),
+          padding: EdgeInsets.all(20),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _buildSummaryCard(),
-              const SizedBox(height: 28),
-              const Text(
-                'Completed Sessions',
+              SizedBox(height: 28),
+              Text('Completed Sessions',
                 style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
                   color: AppColors.forestGreen,
                 ),
               ),
-              const SizedBox(height: 15),
+              SizedBox(height: 15),
               if (sessions.isEmpty)
                 _buildEmptyState()
               else
@@ -134,7 +127,7 @@ class _FocusHistoryScreenState extends State<FocusHistoryScreen> {
   Widget _buildSummaryCard() {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(22),
+      padding: EdgeInsets.all(22),
       decoration: BoxDecoration(
         color: AppColors.forestGreen,
         borderRadius: BorderRadius.circular(22),
@@ -142,34 +135,31 @@ class _FocusHistoryScreenState extends State<FocusHistoryScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Total Focus Time',
+          Text('Total Focus Time',
             style: TextStyle(
               color: Colors.white70,
               fontSize: 14,
             ),
           ),
-          const SizedBox(height: 10),
-          Text(
-            _formatDuration(totalFocusSeconds),
-            style: const TextStyle(
+          SizedBox(height: 10),
+          Text(_formatDuration(totalFocusSeconds),
+            style: TextStyle(
               color: Colors.white,
               fontSize: 32,
               fontWeight: FontWeight.bold,
             ),
           ),
-          const SizedBox(height: 18),
+          SizedBox(height: 18),
           Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.timer_rounded,
                 color: AppColors.softLime,
                 size: 20,
               ),
-              const SizedBox(width: 8),
-              Text(
-                '${sessions.length} sessions completed',
-                style: const TextStyle(
+              SizedBox(width: 8),
+              Text('${sessions.length} sessions completed',
+                style: TextStyle(
                   color: Colors.white70,
                   fontSize: 13,
                 ),
@@ -183,8 +173,8 @@ class _FocusHistoryScreenState extends State<FocusHistoryScreen> {
 
   Widget _buildSessionCard(FocusSessionModel session) {
     return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(17),
+      margin: EdgeInsets.only(bottom: 12),
+      padding: EdgeInsets.all(17),
       decoration: BoxDecoration(
         color: AppColors.card,
         borderRadius: BorderRadius.circular(18),
@@ -201,30 +191,27 @@ class _FocusHistoryScreenState extends State<FocusHistoryScreen> {
               color: AppColors.softGreen,
               borderRadius: BorderRadius.circular(15),
             ),
-            child: const Icon(
+            child: Icon(
               Icons.check_circle_rounded,
               color: AppColors.forestGreen,
               size: 25,
             ),
           ),
-          const SizedBox(width: 14),
+          SizedBox(width: 14),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Focus Session',
+                Text('Focus Session',
                   style: TextStyle(
                     color: AppColors.forestGreen,
                     fontSize: 15,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
-                const SizedBox(height: 5),
-                Text(
-                  '${_formatDate(session.completedAt)} • '
+                SizedBox(height: 5),
+                Text('${_formatDate(session.completedAt)} • '
                       '${_formatTime(session.completedAt)}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.textSecondary,
                     fontSize: 12,
                   ),
@@ -232,9 +219,8 @@ class _FocusHistoryScreenState extends State<FocusHistoryScreen> {
               ],
             ),
           ),
-          Text(
-            _formatDuration(session.durationSeconds),
-            style: const TextStyle(
+          Text(_formatDuration(session.durationSeconds),
+            style: TextStyle(
               color: AppColors.oliveGreen,
               fontSize: 14,
               fontWeight: FontWeight.bold,
@@ -248,7 +234,7 @@ class _FocusHistoryScreenState extends State<FocusHistoryScreen> {
   Widget _buildEmptyState() {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(
+      padding: EdgeInsets.symmetric(
         vertical: 45,
         horizontal: 20,
       ),
@@ -256,7 +242,7 @@ class _FocusHistoryScreenState extends State<FocusHistoryScreen> {
         color: AppColors.card,
         borderRadius: BorderRadius.circular(20),
       ),
-      child: const Column(
+      child: Column(
         children: [
           Icon(
             Icons.hourglass_empty_rounded,
@@ -264,8 +250,7 @@ class _FocusHistoryScreenState extends State<FocusHistoryScreen> {
             color: AppColors.sageGreen,
           ),
           SizedBox(height: 15),
-          Text(
-            'No Focus Sessions Yet',
+          Text('No Focus Sessions Yet',
             style: TextStyle(
               fontSize: 17,
               fontWeight: FontWeight.bold,
@@ -273,8 +258,7 @@ class _FocusHistoryScreenState extends State<FocusHistoryScreen> {
             ),
           ),
           SizedBox(height: 7),
-          Text(
-            'Complete a focus session to see your history here.',
+          Text('Complete a focus session to see your history here.',
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 13,

@@ -1,4 +1,3 @@
-
 class HabitModel {
   final int? id;
   final String name;

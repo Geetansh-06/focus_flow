@@ -1,4 +1,3 @@
-
 class FocusSessionModel {
   final int? id;
   final int durationSeconds;

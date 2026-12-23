@@ -1,9 +1,6 @@
-
 import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
 import '../../core/constants/app_colors.dart';
 import '../../database/database_helper.dart';
 import '../../models/focus_session_model.dart';
@@ -70,7 +67,7 @@ class FocusScreenState extends State<FocusScreen> {
     final result = await Navigator.push<bool>(
       context,
       MaterialPageRoute(
-        builder: (context) => const FocusSettingsScreen(),
+        builder: (context) => FocusSettingsScreen(),
       ),
     );
 
@@ -83,7 +80,7 @@ class FocusScreenState extends State<FocusScreen> {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (context) => const FocusHistoryScreen(),
+        builder: (context) => FocusHistoryScreen(),
       ),
     );
   }
@@ -97,7 +94,7 @@ class FocusScreenState extends State<FocusScreen> {
       isRunning = true;
     });
 
-    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+    _timer = Timer.periodic(Duration(seconds: 1), (timer) {
       if (!mounted) {
         timer.cancel();
         return;
@@ -196,13 +193,11 @@ class FocusScreenState extends State<FocusScreen> {
         ),
       );
 
-
       await NotificationService.instance.showFocusNotification(
         id: 300001,
         title: 'Focus Session Completed!',
         body: 'Great job! You completed your focus session. 🎯',
       );
-
 
       widget.onSessionCompleted?.call();
     } catch (e) {
@@ -243,7 +238,7 @@ class FocusScreenState extends State<FocusScreen> {
   @override
   Widget build(BuildContext context) {
     if (isLoadingSettings) {
-      return const Scaffold(
+      return Scaffold(
         backgroundColor: AppColors.background,
         body: Center(
           child: CircularProgressIndicator(
@@ -257,20 +252,20 @@ class FocusScreenState extends State<FocusScreen> {
       backgroundColor: AppColors.background,
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 15, 20, 25),
+          padding: EdgeInsets.fromLTRB(20, 15, 20, 25),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _buildHeader(),
-              const SizedBox(height: 28),
+              SizedBox(height: 28),
               _buildModeSelector(),
-              const SizedBox(height: 30),
+              SizedBox(height: 30),
               _buildTimer(),
-              const SizedBox(height: 28),
+              SizedBox(height: 28),
               _buildControls(),
-              const SizedBox(height: 25),
+              SizedBox(height: 25),
               _buildTipCard(),
-              const SizedBox(height: 20),
+              SizedBox(height: 20),
               _buildQuickActions(),
             ],
           ),
@@ -286,17 +281,15 @@ class FocusScreenState extends State<FocusScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Focus Time',
+              Text('Focus Time',
                 style: TextStyle(
                   color: AppColors.forestGreen,
                   fontSize: 27,
                   fontWeight: FontWeight.bold,
                 ),
               ),
-              const SizedBox(height: 5),
-              Text(
-                'Stay present. Make progress.',
+              SizedBox(height: 5),
+              Text('Stay present. Make progress.',
                 style: TextStyle(
                   color: AppColors.textSecondary,
                   fontSize: 13,
@@ -309,7 +302,7 @@ class FocusScreenState extends State<FocusScreen> {
           icon: Icons.history_rounded,
           onTap: _openHistory,
         ),
-        const SizedBox(width: 10),
+        SizedBox(width: 10),
         _buildHeaderButton(
           icon: Icons.settings_rounded,
           onTap: _openSettings,
@@ -331,8 +324,7 @@ class FocusScreenState extends State<FocusScreen> {
         child: SizedBox(
           height: 45,
           width: 45,
-          child: Icon(
-            icon,
+          child: Icon(icon,
             color: AppColors.forestGreen,
             size: 22,
           ),
@@ -345,7 +337,7 @@ class FocusScreenState extends State<FocusScreen> {
     final modes = ['Focus', 'Short Break', 'Long Break'];
 
     return Container(
-      padding: const EdgeInsets.all(6),
+      padding: EdgeInsets.all(6),
       decoration: BoxDecoration(
         color: AppColors.softGreen,
         borderRadius: BorderRadius.circular(16),
@@ -358,8 +350,8 @@ class FocusScreenState extends State<FocusScreen> {
             child: GestureDetector(
               onTap: () => _changeMode(mode),
               child: AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
-                padding: const EdgeInsets.symmetric(
+                duration: Duration(milliseconds: 200),
+                padding: EdgeInsets.symmetric(
                   vertical: 13,
                   horizontal: 4,
                 ),
@@ -369,8 +361,7 @@ class FocusScreenState extends State<FocusScreen> {
                       : Colors.transparent,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Text(
-                  mode,
+                child: Text(mode,
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: isSelected
@@ -391,7 +382,7 @@ class FocusScreenState extends State<FocusScreen> {
   Widget _buildTimer() {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(
+      padding: EdgeInsets.symmetric(
         vertical: 30,
         horizontal: 20,
       ),
@@ -402,18 +393,17 @@ class FocusScreenState extends State<FocusScreen> {
       ),
       child: Column(
         children: [
-          Text(
-            selectedMode == 'Focus'
+          Text(selectedMode == 'Focus'
                 ? 'TIME TO CONCENTRATE'
                 : 'TIME TO RECHARGE',
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.oliveGreen,
               fontSize: 11,
               fontWeight: FontWeight.bold,
               letterSpacing: 1.5,
             ),
           ),
-          const SizedBox(height: 25),
+          SizedBox(height: 25),
           SizedBox(
             height: 235,
             width: 235,
@@ -425,28 +415,25 @@ class FocusScreenState extends State<FocusScreen> {
                     value: _progress,
                     strokeWidth: 10,
                     backgroundColor: AppColors.softGreen,
-                    valueColor: const AlwaysStoppedAnimation<Color>(
+                    valueColor: AlwaysStoppedAnimation<Color>(
                       AppColors.oliveGreen,
                     ),
                     strokeCap: StrokeCap.round,
                   ),
                 ),
-                Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
+                Column(mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Text(
-                      _formatTime(remainingSeconds),
-                      style: const TextStyle(
+                    Text(_formatTime(remainingSeconds),
+                      style: TextStyle(
                         color: AppColors.forestGreen,
                         fontSize: 47,
                         fontWeight: FontWeight.bold,
                         letterSpacing: 1,
                       ),
                     ),
-                    const SizedBox(height: 8),
-                    Text(
-                      isRunning ? 'Stay focused...' : 'Ready when you are',
-                      style: const TextStyle(
+                    SizedBox(height: 8),
+                    Text(isRunning ? 'Stay focused...' : 'Ready when you are',
+                      style: TextStyle(
                         color: AppColors.textSecondary,
                         fontSize: 13,
                       ),
@@ -456,13 +443,12 @@ class FocusScreenState extends State<FocusScreen> {
               ],
             ),
           ),
-          const SizedBox(height: 25),
-          Text(
-            selectedMode == 'Focus'
+          SizedBox(height: 25),
+          Text(selectedMode == 'Focus'
                 ? 'One task at a time. You can do this.'
                 : 'Take a breath and relax.',
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.textSecondary,
               fontSize: 13,
             ),
@@ -478,19 +464,19 @@ class FocusScreenState extends State<FocusScreen> {
         Expanded(
           child: OutlinedButton.icon(
             onPressed: _resetTimer,
-            icon: const Icon(Icons.refresh_rounded),
-            label: const Text('Reset'),
+            icon: Icon(Icons.refresh_rounded),
+            label: Text('Reset'),
             style: OutlinedButton.styleFrom(
               foregroundColor: AppColors.forestGreen,
-              side: const BorderSide(color: AppColors.oliveGreen),
-              padding: const EdgeInsets.symmetric(vertical: 17),
+              side: BorderSide(color: AppColors.oliveGreen),
+              padding: EdgeInsets.symmetric(vertical: 17),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(15),
               ),
             ),
           ),
         ),
-        const SizedBox(width: 13),
+        SizedBox(width: 13),
         Expanded(
           flex: 2,
           child: ElevatedButton.icon(
@@ -504,7 +490,7 @@ class FocusScreenState extends State<FocusScreen> {
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.forestGreen,
               foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(vertical: 17),
+              padding: EdgeInsets.symmetric(vertical: 17),
               elevation: 0,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(15),
@@ -519,7 +505,7 @@ class FocusScreenState extends State<FocusScreen> {
   Widget _buildTipCard() {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(18),
+      padding: EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: AppColors.softGreen,
         borderRadius: BorderRadius.circular(18),
@@ -527,18 +513,17 @@ class FocusScreenState extends State<FocusScreen> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(
+          Icon(
             Icons.lightbulb_outline_rounded,
             color: AppColors.oliveGreen,
             size: 25,
           ),
-          const SizedBox(width: 12),
-          const Expanded(
+          SizedBox(width: 12),
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'Focus Tip',
+                Text('Focus Tip',
                   style: TextStyle(
                     color: AppColors.forestGreen,
                     fontWeight: FontWeight.bold,
@@ -546,8 +531,7 @@ class FocusScreenState extends State<FocusScreen> {
                   ),
                 ),
                 SizedBox(height: 6),
-                Text(
-                  'Keep your phone away and work on just one task '
+                Text('Keep your phone away and work on just one task '
                       'until the timer ends.',
                   style: TextStyle(
                     color: AppColors.textSecondary,
@@ -573,7 +557,7 @@ class FocusScreenState extends State<FocusScreen> {
             onTap: _openHistory,
           ),
         ),
-        const SizedBox(width: 12),
+        SizedBox(width: 12),
         Expanded(
           child: _buildQuickAction(
             icon: Icons.tune_rounded,
@@ -597,7 +581,7 @@ class FocusScreenState extends State<FocusScreen> {
         onTap: onTap,
         borderRadius: BorderRadius.circular(15),
         child: Container(
-          padding: const EdgeInsets.symmetric(
+          padding: EdgeInsets.symmetric(
             vertical: 16,
             horizontal: 10,
           ),
@@ -607,16 +591,14 @@ class FocusScreenState extends State<FocusScreen> {
           ),
           child: Column(
             children: [
-              Icon(
-                icon,
+              Icon(icon,
                 color: AppColors.oliveGreen,
                 size: 23,
               ),
-              const SizedBox(height: 8),
-              Text(
-                title,
+              SizedBox(height: 8),
+              Text(title,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                   color: AppColors.forestGreen,
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
